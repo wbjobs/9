@@ -185,11 +185,55 @@ export const updateUser = async (req, res) => {
     try {
         const { id: userId } = req.user;
         const userDetails = await User.findByPk(userId);
-        const updatedUserDetails = await userDetails.update(req.body);
+
+        // Whitelist only safe, user-editable fields
+        const allowedFields = [
+            'firstName',
+            'lastName',
+            'email',
+            'phoneNumber',
+            'country',
+            'profilePicture',
+        ];
+        const updateData = {};
+        for (const field of allowedFields) {
+            if (req.body[field] !== undefined) {
+                updateData[field] = req.body[field];
+            }
+        }
+
+        // Hash password if provided, same as registerUser
+        if (req.body.password) {
+            updateData.password = await bcrypt.hash(
+                req.body.password,
+                BCRYPT_CONFIG.SALT_ROUNDS
+            );
+        }
+
+        await userDetails.update(updateData);
+
+        // Return only safe fields, excluding password hash
+        const {
+            firstName,
+            lastName,
+            email,
+            phoneNumber,
+            country,
+            isPhoneVerified,
+            isEmailVerified,
+        } = userDetails;
         return res.status(200).json({
             errors: [],
             data: {
-                updatedUserDetails,
+                updatedUserDetails: {
+                    firstName,
+                    lastName,
+                    email,
+                    phoneNumber,
+                    country,
+                    isPhoneVerified,
+                    isEmailVerified,
+                },
             },
         });
     } catch (error) {

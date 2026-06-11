@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx eslint:*)",
+      "Bash(ESLINT_USE_FLAT_CONFIG=false npx eslint server/controllers/User.controller.js)",
+      "Bash(npm install:*)"
+    ]
+  }
+}
